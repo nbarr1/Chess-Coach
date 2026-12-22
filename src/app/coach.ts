@@ -210,6 +210,8 @@ class Coach {
           await this.analyzeAll();
         });
       } else await this.analyzeAll();
+    } catch {
+      this.set({ engineError: "The browser couldn't save the analysis. Check its free storage, then try again." });
     } finally {
       this.analyzing = false;
       this.set({ progress: null, waitingForTab: false });

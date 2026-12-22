@@ -37,11 +37,11 @@
 
 ## Tasks
 
-- [ ] **1. Scaffold and scoring.** `src/core/{types,scoring,phase}.ts`. `winChance(eval, color)`, `moveAccuracy(before, after)`, `phaseOf(fen)`. Tests: 0 cp is 50, mate is 100 or 0, symmetry by color, no loss is 100 accuracy, endgame rule wins over the opening rule.
-- [ ] **2. Themes.** `src/core/{tactics,themes}.ts`. `exchangeGain(fen, move)`, `classify(input): Theme`, `explain(mistake): string`. Tests: one position per theme, an even trade is not a hanging piece, a fork with no material gain is "Other".
-- [ ] **3. PGN and Chess.com import.** `src/core/pgn.ts`, `src/io/chesscom.ts`. `splitPgn`, `parsePgn`, `monthsToCheck`, `fetchArchives`, `fetchMonth`. Tests: review focus 3, variants skipped, 403, 404, 429, and network failures give distinct messages, duplicate detection across sources.
-- [ ] **4. Analysis.** `src/core/analyze.ts`, `src/io/engine.ts`. `analyzeGame(game, search, options)`. Tests with a scripted search: threshold, cap of five, unconfirmed mistakes dropped, resume skips finished positions.
-- [ ] **5. Practice, session, and statistics.** `src/core/{schedule,session,stats}.ts`. Tests: every interval, review focus 5, unreviewed loss first, focus theme first, no trend at 19 games.
-- [ ] **6. Storage and store.** `src/io/{db,backup}.ts`, `src/app/coach.ts`. Tests: backup round trip, a corrupt backup changes nothing, review focus 4.
-- [ ] **7. Screens.** `src/ui/*`: Today, Games, Review, Practice, Progress, and Settings.
-- [ ] **8. Browser tests and documentation.** Playwright runs PGN import, real analysis, review, practice, progress, backup, and restore, plus a simulated Chess.com import and review focus 1 and 2. README and continuous integration follow.
+- [x] **1. Scaffold and scoring.** `src/core/{types,scoring,phase}.ts`. `winChance(eval, color)`, `moveAccuracy(before, after)`, `phaseOf(fen)`. Tests: 0 cp is 50, mate is 100 or 0, symmetry by color, no loss is 100 accuracy, endgame rule wins over the opening rule.
+- [x] **2. Themes.** `src/core/{tactics,themes}.ts`. `exchangeGain(fen, move)`, `classify(input): Theme`, `explain(mistake): string`. Tests: one position per theme, an even trade is not a hanging piece, a fork with no material gain is "Other".
+- [x] **3. PGN and Chess.com import.** `src/core/pgn.ts`, `src/io/chesscom.ts`. `splitPgn`, `parsePgn`, `monthsToCheck`, `fetchArchives`, `fetchMonth`. Tests: review focus 3, variants skipped, 403, 404, 429, and network failures give distinct messages, duplicate detection across sources.
+- [x] **4. Analysis.** `src/core/analyze.ts`, `src/io/engine.ts`. `analyzeGame(game, search, options)`. Tests with a scripted search: threshold, cap of five, unconfirmed mistakes dropped, resume skips finished positions.
+- [x] **5. Practice, session, and statistics.** `src/core/{schedule,session,stats}.ts`. Tests: every interval, review focus 5, unreviewed loss first, focus theme first, no trend at 19 games.
+- [x] **6. Storage and store.** `src/io/{db,backup}.ts`, `src/app/coach.ts`. Tests: backup round trip, a corrupt backup changes nothing, review focus 4.
+- [x] **7. Screens.** `src/ui/*`: Today, Games, Review, Practice, Progress, and Settings.
+- [x] **8. Browser tests and documentation.** Playwright runs PGN import, real analysis, review, practice, progress, backup, and restore, plus a simulated Chess.com import and review focus 1 and 2. README and continuous integration follow.

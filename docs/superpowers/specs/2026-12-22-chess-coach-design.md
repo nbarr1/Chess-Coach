@@ -1,6 +1,6 @@
 # Chess coach design
 
-Status: awaiting approval
+Status: approved on December 22, 2026
 
 ## Intent
 
