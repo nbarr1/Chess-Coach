@@ -16,7 +16,7 @@ You need [Node.js](https://nodejs.org/) version 22 or later.
 3. Open the address that the command prints.
 4. Enter your Chess.com username, or upload a PGN file.
 
-To host the app, run `npm run build`, and then upload the `dist` folder to any static web host that uses HTTPS.
+After GitHub Pages is turned on for the repository, each change to `main` that passes the tests is published to [nbarr1.github.io/Chess-Coach](https://nbarr1.github.io/Chess-Coach/). To host the app somewhere else, run `npm run build`, and then upload the `dist` folder to any static web host that uses HTTPS.
 
 ## Your data
 
