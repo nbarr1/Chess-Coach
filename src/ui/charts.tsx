@@ -134,7 +134,12 @@ export function Chart({ title, caption, data, kind, unit = '', range, column }: 
   );
 }
 
-export function Counts({ title, caption, rows }: { title: string; caption: string; rows: { label: string; count: number }[] }) {
+export function Counts({ title, caption, rows }: {
+  title: string;
+  caption: string;
+  /** `text` replaces the plain count next to the bar. */
+  rows: { label: string; count: number; text?: string }[];
+}) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <figure className="chart">
@@ -145,7 +150,7 @@ export function Counts({ title, caption, rows }: { title: string; caption: strin
             <tr key={r.label}>
               <th scope="row">{r.label}</th>
               <td className="track"><span style={{ width: `${(r.count / max) * 100}%` }} /></td>
-              <td>{r.count}</td>
+              <td>{r.text ?? r.count}</td>
             </tr>
           ))}
         </tbody>

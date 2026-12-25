@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { coach, useCoach } from '../app/coach';
+import { applyUpdate, useInstall } from '../app/install';
 import { GamesPage } from './Games';
 import { PracticePage } from './Practice';
 import { ProgressPage } from './Progress';
@@ -12,6 +13,7 @@ const NAV = [['today', 'Today'], ['games', 'Games'], ['practice', 'Practice'], [
 
 export function App() {
   const { status, notice } = useCoach();
+  const { update } = useInstall();
   const [page, arg] = useRoute();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -43,6 +45,12 @@ export function App() {
         </nav>
       </header>
       <main>
+        {update && (
+          <div className="notice" role="status">
+            <p>A new version of the app is ready.</p>
+            <button type="button" className="plain" onClick={applyUpdate}>Reload to update</button>
+          </div>
+        )}
         {notice && (
           <div className={`notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
             <p>{notice.text}</p>

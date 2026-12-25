@@ -6,7 +6,7 @@ import { findFocus, type Focus } from '../core/session';
 import type { Analysis, Attempt, Color, Game, Mistake, Puzzle, Settings } from '../core/types';
 import { createBackup, readBackup } from '../io/backup';
 import { earlierMonth, fetchArchives, fetchMonth, monthIsComplete, monthsToCheck } from '../io/chesscom';
-import { type Data, Database, DEFAULT_SETTINGS } from '../io/db';
+import { type Data, Database, DEFAULT_SETTINGS, monthOf, needsDetails } from '../io/db';
 import { Engine } from '../io/engine';
 
 export interface Progress {
@@ -106,30 +106,33 @@ class Coach {
 
   // Importing
 
-  async importFromChessCom(which: 'new' | 'earlier') {
+  async importFromChessCom(which: 'new' | 'earlier' | 'details') {
     if (this.state.importing) return;
     const username = this.state.settings.username.toLowerCase();
     const generation = this.generation;
     this.set({ importing: true, notice: null });
     let added = 0;
+    let updated = 0;
     let variants = 0;
     let unreadable = 0;
     let kept = 0;
     try {
-      const archives = await fetchArchives(username);
+      const archives = which === 'details' ? [] : await fetchArchives(username);
       const imported = this.state.months[username] ?? {};
       const earlier = earlierMonth(archives, imported);
-      const months = which === 'new' ? monthsToCheck(archives, imported) : earlier ? [earlier] : [];
-      if (!archives.length) {
+      const months = which === 'details' ? this.monthsMissingDetails().slice(0, 1) : which === 'new' ? monthsToCheck(archives, imported) : earlier ? [earlier] : [];
+      if (!archives.length && which !== 'details') {
         this.set({ notice: { kind: 'info', text: 'Chess.com lists no games for this player yet.' } });
         return;
       }
       for (const month of months) {
         await pause(1000);
         const r = await fetchMonth(username, month);
-        added += await this.db.addGames(r.games, generation, {
+        const saved = await this.db.addGames(r.games, generation, {
           username, month, complete: monthIsComplete(month, Date.now()),
         });
+        added += saved.added;
+        updated += saved.updated;
         variants += r.variants;
         unreadable += r.unreadable;
         kept += r.games.filter((g) => !isIncluded(g, this.state.settings)).length;
@@ -137,8 +140,10 @@ class Coach {
       const parts = [
         which === 'earlier' && !months.length
           ? 'Every month on Chess.com is already imported.'
-          : added ? `Imported ${count(added, 'game')}.` : 'No new games.',
-      ];
+          : added ? `Imported ${count(added, 'game')}.` : which === 'details' ? '' : 'No new games.',
+      ].filter(Boolean);
+      if (updated) parts.push(`Added clock times and openings to ${count(updated, 'game')}.`);
+      if (!parts.length) parts.push('Chess.com had nothing to add to these games.');
       if (kept && added) parts.push('Some have a time control that your settings exclude.');
       if (variants && added) parts.push(`Skipped ${count(variants, 'variant game')}.`);
       if (unreadable) parts.push(`${count(unreadable, 'game')} couldn't be read.`);
@@ -150,6 +155,13 @@ class Coach {
       await this.afterImport();
       this.set({ importing: false });
     }
+  }
+
+  /** Months with games stored before the app read clock times, newest first. */
+  monthsMissingDetails(): string[] {
+    const { games, settings } = this.state;
+    const months = games.filter((g) => needsDetails(g, settings.username)).map(monthOf);
+    return [...new Set(months)].sort().reverse();
   }
 
   /** Imports games whose side is known, and returns the rest for the player to resolve. */
@@ -171,9 +183,10 @@ class Coach {
   }
 
   private async addPgnGames(games: Game[]) {
-    const added = await this.db.addGames(games, this.generation);
+    const { added, updated } = await this.db.addGames(games, this.generation);
     const excluded = games.filter((g) => !isIncluded(g, this.state.settings)).length;
-    const parts = [added ? `Imported ${count(added, 'game')}.` : 'These games are already imported.'];
+    const parts = [added ? `Imported ${count(added, 'game')}.` : updated ? '' : 'These games are already imported.'].filter(Boolean);
+    if (updated) parts.push(`Added clock times and openings to ${count(updated, 'game')}.`);
     if (excluded) parts.push(`${count(excluded, 'game')} won't appear because your settings exclude that time control.`);
     this.set({ notice: { kind: 'info', text: parts.join(' ') } });
     await this.afterImport();

@@ -35,6 +35,7 @@ it.each([
   ['a fork', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 h6 5. Nxf7', 'b', 7, 'allowed-fork', 'h6 allowed Nxf7, which attacks d8 and h8 at the same time.'],
   ['a free piece', '1. e4 e5 2. Nf3 d6 3. Bc4 Qg5 4. O-O Qd8', 'w', 6, 'missed-capture', "Your opponent's queen on g5 was there to win with Nxg5."],
   ['a missed checkmate', '1. f3 e5 2. g4 Nc6 3. e4', 'b', 3, 'missed-mate', 'You had a forced checkmate, starting with Qh4#. Nc6 let it go.'],
+  ['a discovered attack', '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6 5. Nc6+', 'b', 7, 'allowed-discovery', 'Nf6 allowed Nc6+, which opens an attack from the queen on e2 on the king on e8 and wins material.'],
 ] as const)('recognizes %s', async (_, moves, side, ply, theme, text) => {
   const { mistakes } = await analyze(moves, side);
   const m = mistakes.find((x) => x.ply === ply);

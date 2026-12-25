@@ -3,6 +3,7 @@ import { replay } from '../core/analyze';
 import { chessComUrl } from '../core/pgn';
 import { attemptId } from '../core/schedule';
 import { lineToSan } from '../core/tactics';
+import { reclassify } from '../core/themes';
 import type { Data } from './db';
 
 const color = z.enum(['w', 'b']);
@@ -30,6 +31,9 @@ const schema = z.object({
     endTime: time,
     initialFen: z.string(),
     moves: z.array(z.string()).min(1),
+    clocks: z.array(z.number().min(0).nullable()).optional(),
+    timeControl: z.string().optional(),
+    opening: z.string().optional(),
     reviewedAt: time.optional(),
   })),
   analyses: z.array(z.object({
@@ -54,7 +58,7 @@ const schema = z.object({
       replyLine: z.array(uci),
       winBefore: percent,
       winAfter: percent,
-      theme: z.enum(['allowed-mate', 'missed-mate', 'hanging-piece', 'missed-capture', 'allowed-fork', 'missed-fork', 'other']),
+      theme: z.enum(['allowed-mate', 'missed-mate', 'hanging-piece', 'missed-capture', 'allowed-fork', 'missed-fork', 'allowed-discovery', 'missed-discovery', 'allowed-skewer', 'missed-skewer', 'allowed-pin', 'missed-pin', 'allowed-trap', 'missed-trap', 'other']),
       phase: z.enum(['opening', 'middlegame', 'endgame']),
     })),
     error: z.string().optional(),
@@ -106,7 +110,8 @@ export function readBackup(text: string): Data {
   } catch (e) {
     throw new BackupError(`This backup is damaged. ${(e as Error).message}`);
   }
-  return data;
+  // A backup from an earlier version can hold mistakes that newer rules recognize.
+  return { ...data, analyses: data.analyses.map((a) => ({ ...a, mistakes: a.mistakes.map(reclassify) })) };
 }
 
 function check(data: Data) {

@@ -9,6 +9,7 @@ export const RESULT = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const;
 export const TIME = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily', unknown: 'No time control' } as const;
 export const PHASE = { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' } as const;
 export const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+export const PACE = { low: 'Low on time', quick: 'Quick decision', steady: 'Took more time' } as const;
 
 /** Adds move numbers to a line of SAN moves. */
 export function numbered(fen: string, sans: string[]): { label: string; san: string }[] {

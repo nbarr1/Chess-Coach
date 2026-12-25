@@ -1,4 +1,5 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
+import { openingOf } from './openings';
 import type { Color, Game, TimeClass } from './types';
 
 /** Splits text that holds several games, ignoring tag-like text inside comments. */
@@ -63,6 +64,16 @@ export type ParsedGame = Omit<Game, 'playerColor' | 'playerRating' | 'opponentRa
   winner: Color | 'draw';
 };
 
+/** Reads the clock comments that Chess.com and Lichess write after each move. */
+function readClocks(chess: Chess): (number | null)[] {
+  const byFen = new Map(chess.getComments().map((c) => [c.fen, c.comment]));
+  const clocks = chess.history({ verbose: true }).map((m) => {
+    const t = /\[%clk\s+(\d+):(\d\d):(\d\d(?:\.\d+)?)\]/.exec(byFen.get(m.after) ?? '');
+    return t ? Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]) : null;
+  });
+  return clocks.some((c) => c !== null) ? clocks : [];
+}
+
 export class PgnError extends Error {}
 
 function endTimeOf(h: Record<string, string>, fallback: number): number {
@@ -118,6 +129,9 @@ export function parsePgn(pgn: string, now: number): ParsedGame {
     endTime: endTimeOf(h, now),
     initialFen,
     moves,
+    clocks: readClocks(chess),
+    timeControl: h.TimeControl,
+    opening: openingOf(h),
   };
 }
 

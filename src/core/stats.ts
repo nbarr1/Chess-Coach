@@ -1,5 +1,6 @@
+import { type Pace, paceOf } from './clock';
 import { mean } from './scoring';
-import type { Analysis, Attempt, Game, Phase, Theme, TimeClass } from './types';
+import type { Analysis, Attempt, Color, Game, Phase, Theme, TimeClass } from './types';
 
 export const TREND_GAMES = 20;
 
@@ -64,4 +65,78 @@ export function countMistakes(points: GamePoint[], analyses: Map<string, Analysi
     }
   }
   return { themes, phases };
+}
+
+export interface OpeningRow {
+  opening: string;
+  color: Color;
+  games: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  /** Averages cover analyzed games only, so they can be missing. */
+  accuracy: number | null;
+  analyzed: number;
+  earlyMistakes: number;
+}
+
+/** Results for each opening and side, most played first. */
+export function openingRows(games: Game[], analyses: Map<string, Analysis>): OpeningRow[] {
+  const groups = new Map<string, Game[]>();
+  for (const g of games) {
+    if (!g.opening) continue;
+    const key = `${g.playerColor}${g.opening}`;
+    groups.set(key, [...(groups.get(key) ?? []), g]);
+  }
+  return [...groups.values()]
+    .map((list) => {
+      const points = analyzedGames(list, analyses);
+      const count = (r: Game['result']) => list.filter((g) => g.result === r).length;
+      return {
+        opening: list[0].opening!,
+        color: list[0].playerColor,
+        games: list.length,
+        wins: count('win'),
+        draws: count('draw'),
+        losses: count('loss'),
+        accuracy: points.length ? mean(points.map((p) => p.accuracy)) : null,
+        analyzed: points.length,
+        earlyMistakes: points
+          .flatMap((p) => analyses.get(p.game.id)!.mistakes)
+          .filter((m) => m.phase === 'opening').length,
+      };
+    })
+    .sort((a, b) => b.games - a.games || b.losses - a.losses || a.opening.localeCompare(b.opening));
+}
+
+export interface PaceRow {
+  pace: Pace;
+  moves: number;
+  mistakes: number;
+}
+
+/**
+ * Counts the player's moves and key mistakes by clock use. The first 10 moves
+ * are left out, because quick, familiar moves would hide the effect of rushing.
+ */
+export function paceRows(points: GamePoint[], analyses: Map<string, Analysis>): { games: number; rows: PaceRow[] } {
+  const rows: PaceRow[] = (['low', 'quick', 'steady'] as const).map((pace) => ({ pace, moves: 0, mistakes: 0 }));
+  let games = 0;
+  for (const { game } of points) {
+    const bad = new Set(analyses.get(game.id)!.mistakes.map((m) => m.ply));
+    const [, turn, , , , number] = game.initialFen.split(' ');
+    const offset = turn === 'b' ? 1 : 0;
+    let used = false;
+    for (let ply = 0; ply < game.moves.length; ply++) {
+      if (((ply + offset) % 2 === 0) !== (game.playerColor === 'w')) continue;
+      if (Number(number) + Math.floor((ply + offset) / 2) <= 10) continue;
+      const row = rows.find((r) => r.pace === paceOf(game, ply));
+      if (!row) continue;
+      used = true;
+      row.moves++;
+      if (bad.has(ply)) row.mistakes++;
+    }
+    if (used) games++;
+  }
+  return { games, rows };
 }
