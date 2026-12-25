@@ -25,7 +25,7 @@ export function ReviewPage({ gameId }: { gameId: string }) {
     <>
       <h1>{RESULT[game.result]} against {opponent(game)}</h1>
       <p className="muted">
-        {TIME[game.timeClass]}, {formatDate(game.endTime)}. You played {game.playerColor === 'w' ? 'White' : 'Black'}.
+        {TIME[game.timeClass]}, {formatDate(game.endTime)}. You played {game.playerColor === 'w' ? 'White' : 'Black'}.{game.opening && ` Opening: ${game.opening}.`}
         {done && analysis.accuracy !== null && ` Estimated accuracy: ${analysis.accuracy.toFixed(0)}%.`}
         {game.url && <>{' '}<a href={game.url} target="_blank" rel="noreferrer">Open on Chess.com</a></>}
       </p>

@@ -170,7 +170,8 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .chart details td, .chart details th { text-align: left; padding: 0.25rem 1.2rem 0.25rem 0; }
 .counts { width: 100%; }
 .counts th { font-weight: 500; text-align: left; width: 11rem; padding: 0.4rem 0.8rem 0.4rem 0; }
-.counts td:last-child { width: 2.5rem; text-align: right; }
+.counts td:last-child { width: 1%; min-width: 2.5rem; padding-left: 0.6rem; text-align: right; white-space: nowrap; }
+.clock-key { margin-top: 1rem; font-size: 0.9rem; }
 .track span { display: block; height: 14px; background: var(--petrol); border-radius: 0 4px 4px 0; }
 
 .check { display: flex; align-items: center; gap: 0.6rem; min-height: 40px; }
@@ -182,7 +183,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   /* The session or the import form comes before the board. */
   .preview { order: 2; }
   nav { gap: 0 0.85rem; font-size: 0.95rem; }
-  .games th:nth-child(3), .games td:nth-child(3), .games th:nth-child(5), .games td:nth-child(5) { display: none; }
+  .games:not(.openings) :is(th, td):is(:nth-child(3), :nth-child(5)), .openings :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(7)) { display: none; }
   .games th, .games td { white-space: normal; font-size: 0.95rem; }
   h1 { font-size: 1.7rem; }
   .counts th { width: 9rem; }

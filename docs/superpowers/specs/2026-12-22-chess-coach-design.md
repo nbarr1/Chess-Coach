@@ -156,3 +156,14 @@ The layout works on phones and computers. Board moves work by dragging, tapping,
 ## Left to the builder
 
 Visual style, chart drawing, exact wording, and file layout.
+
+## Additions on December 25, 2026
+
+The player asked for five improvements after using the app. Where these differ from the earlier sections, these apply.
+
+- **More types of mistake:** Discovered attacks, skewers, pins, and trapped pieces follow the fork rules, each as allowed or missed. A type is named only when the engine's line takes the piece involved and wins at least two points of material. Stored mistakes labeled "Other" are checked again when the app opens.
+- **Clock use:** A move is low on time with under 10% of the starting time, or under 20 seconds, on the clock. A move is quick when it uses 1% of the starting time or less, or up to 1 second. Progress compares mistakes per 100 moves, and leaves out the first 10 moves.
+- **Follow-up moves:** A puzzle asks for up to three moves. It continues only while the next move is a capture, a check, or a promotion. It passes when every move is right on the first try.
+- **Openings:** Progress lists results by opening and side, for openings with at least three games. It shows patterns and teaches no opening theory.
+- **Installing and offline use:** A service worker stores the app's files. A new version waits until the player chooses to reload.
+- **Earlier games:** Games stored without clock times or openings are updated from Chess.com, one month at a time, when the player asks. Reviews, puzzles, and results are kept.

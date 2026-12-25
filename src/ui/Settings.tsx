@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { coach, useCoach } from '../app/coach';
+import { install, useInstall } from '../app/install';
 import type { Settings, TimeClass } from '../core/types';
 import type { Data } from '../io/db';
 import { formatDate, plural, TIME } from './format';
@@ -9,6 +10,7 @@ const CLASSES: TimeClass[] = ['rapid', 'blitz', 'bullet', 'daily'];
 
 export function SettingsPage() {
   const { settings, games } = useCoach();
+  const app = useInstall();
   const [pending, setPending] = useState<Data | 'erase' | null>(null);
   const [error, setError] = useState('');
   const save = (patch: Partial<Settings>) => coach.updateSettings(patch);
@@ -92,6 +94,17 @@ export function SettingsPage() {
             </div>
           </div>
         )}
+      </section>
+      <section>
+        <h2>Install the app</h2>
+        {app.installed ? <p>The app is installed on this device.</p> : (
+          <>
+            <p>Add the coach to your home screen or desktop. In Safari on an iPhone or iPad, choose <b>Share</b>, and then <b>Add to Home Screen</b>.</p>
+            {app.prompt && <button type="button" onClick={() => install()}>Install</button>}
+          </>
+        )}
+        <p>{app.offlineReady ? 'The app is ready to use without a connection.' : "The app isn't saved for offline use yet."} Importing from Chess.com always needs one.</p>
+        <p className="muted">An installed app can keep its own separate history. If yours looks empty after you install it, use a backup to move it.</p>
       </section>
       <section>
         <h2>About</h2>

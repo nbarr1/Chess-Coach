@@ -16,6 +16,7 @@ function statusOf(g: Game, a: Analysis | undefined, active: boolean): string {
 export function GamesPage() {
   const s = useCoach();
   const [limit, setLimit] = useState(50);
+  const missing = coach.monthsMissingDetails().length;
   const hidden = s.games.length - s.included.length;
   return (
     <>
@@ -28,6 +29,14 @@ export function GamesPage() {
           <button type="button" disabled={s.importing} onClick={() => coach.importFromChessCom('earlier')}>Import earlier month</button>
         </div>
       ) : <UsernameForm />}
+      {missing > 0 && (
+        <div className="spaced">
+          <p>Games you imported before clock times were supported don't have clock times or openings yet. {missing === 1 ? 'One month is' : `${missing} months are`} left to update.</p>
+          <div className="actions">
+            <button type="button" disabled={s.importing} onClick={() => coach.importFromChessCom('details')}>Add missing details for one month</button>
+          </div>
+        </div>
+      )}
       <details className="spaced"><summary>Import a PGN file</summary><PgnImport /></details>
       <AnalysisStatus />
       {s.included.length > 0 ? (

@@ -1,14 +1,52 @@
 import { useCoach } from '../app/coach';
-import { analyzedGames, countMistakes, practiceByWeek, ratings, type Trend, trend, TREND_GAMES } from '../core/stats';
+import { analyzedGames, countMistakes, openingRows, paceRows, practiceByWeek, type OpeningRow, ratings, type Trend, trend, TREND_GAMES } from '../core/stats';
 import { THEME_LABEL } from '../core/themes';
 import type { Phase, Theme } from '../core/types';
 import { Chart, Counts } from './charts';
-import { formatDate, opponent, PHASE, plural, shortDate, TIME } from './format';
+import { formatDate, opponent, PACE, PHASE, plural, shortDate, TIME } from './format';
 import { AnalysisStatus } from './Import';
 import { href } from './route';
 
 const sentence = (t: Trend, unit: string) =>
   `Your latest 10 games average ${t.latest.toFixed(1)}${unit}. The 10 before them average ${t.previous.toFixed(1)}${unit}.`;
+
+const MIN_GAMES = 3;
+
+function Openings({ rows }: { rows: OpeningRow[] }) {
+  if (!rows.length) return null;
+  const shown = rows.filter((r) => r.games >= MIN_GAMES);
+  const hidden = rows.length - shown.length;
+  return (
+    <section>
+      <h2>Openings</h2>
+      <p className="muted">
+        Early mistakes are key mistakes in the opening phase of your analyzed games.
+        {hidden > 0 && ` Openings with fewer than ${MIN_GAMES} games aren't listed (${hidden}).`}
+      </p>
+      {shown.length > 0 && (
+        <div className="table-scroll">
+          <table className="games openings">
+            <thead><tr><th scope="col">Opening</th><th scope="col">You played</th><th scope="col">Games</th><th scope="col">Wins</th><th scope="col">Draws</th><th scope="col">Losses</th><th scope="col">Accuracy</th><th scope="col">Early mistakes</th></tr></thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.color + r.opening}>
+                  <th scope="row">{r.opening}</th>
+                  <td>{r.color === 'w' ? 'White' : 'Black'}</td>
+                  <td>{r.games}</td>
+                  <td>{r.wins}</td>
+                  <td>{r.draws}</td>
+                  <td>{r.losses}</td>
+                  <td>{r.accuracy === null ? '' : `${r.accuracy.toFixed(0)}%`}</td>
+                  <td>{r.analyzed ? `${r.earlyMistakes} in ${plural(r.analyzed, 'game')}` : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function ProgressPage() {
   const s = useCoach();
@@ -16,6 +54,8 @@ export function ProgressPage() {
   const byTime = [...ratings(s.included)];
   const weeks = practiceByWeek(s.attempts);
   const { themes, phases } = countMistakes(points, s.analyses);
+  const pace = paceRows(points, s.analyses);
+  const openings = openingRows(s.included, s.analyses);
   const accuracy = trend(points.map((p) => p.accuracy));
   const mistakes = trend(points.map((p) => p.mistakes));
   const games = plural(points.length, 'analyzed game');
@@ -60,11 +100,25 @@ export function ProgressPage() {
         )}
         {themes.size > 0 && (
           <>
-            <Counts title="Types of mistake" caption={`Key mistakes in ${games}.`} rows={(Object.keys(THEME_LABEL) as Theme[]).map((t) => ({ label: THEME_LABEL[t], count: themes.get(t) ?? 0 })).sort((a, b) => Number(a.label === 'Other') - Number(b.label === 'Other') || b.count - a.count)} />
+            <Counts title="Types of mistake" caption={`Key mistakes in ${games}.`} rows={(Object.keys(THEME_LABEL) as Theme[]).filter((t) => themes.has(t)).map((t) => ({ label: THEME_LABEL[t], count: themes.get(t)! })).sort((a, b) => Number(a.label === 'Other') - Number(b.label === 'Other') || b.count - a.count)} />
             <Counts title="When mistakes happen" caption={`Key mistakes in ${games}.`} rows={(Object.keys(PHASE) as Phase[]).map((p) => ({ label: PHASE[p], count: phases.get(p) ?? 0 }))} />
           </>
         )}
+        {pace.games > 0 && (
+          <Counts
+            title="Mistakes and your clock"
+            caption={`Key mistakes per 100 moves after move 10, from ${plural(pace.games, 'game')} with clock times.${pace.games < TREND_GAMES ? ` Treat this as a rough guide until you have ${TREND_GAMES}.` : ''}`}
+            rows={pace.rows.map((r) => {
+              const rate = r.moves ? (r.mistakes / r.moves) * 100 : 0;
+              return { label: PACE[r.pace], count: rate, text: r.moves ? `${rate.toFixed(1)} (${r.mistakes} in ${plural(r.moves, 'move')})` : 'No moves' };
+            })}
+          />
+        )}
       </div>
+      {pace.games > 0 && (
+        <p className="muted clock-key">Low on time means under 10% of your starting time or under 20 seconds. A quick decision uses 1% of your starting time or less, or up to 1 second.</p>
+      )}
+      <Openings rows={openings} />
     </>
   );
 }

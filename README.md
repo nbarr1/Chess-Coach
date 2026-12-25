@@ -3,11 +3,15 @@
 A browser app that turns the mistakes in your Chess.com games into practice, and tracks your progress.
 
 - **Review:** See up to five key mistakes in each game, and look for a better move before you see the answer.
-- **Practice:** Solve positions you misplayed. Missed puzzles return the next day, and solved ones return after longer gaps.
-- **Progress:** Track rating, estimated accuracy, key mistakes, and puzzle results.
+- **Practice:** Solve positions you misplayed, including the forcing moves that follow. Missed puzzles return the next day, and solved ones return after longer gaps.
+- **Progress:** Track rating, estimated accuracy, key mistakes, puzzle results, clock use, and results by opening.
 - **Today:** Start a short session based on your most common type of mistake.
 
-## Run the app
+## Use the app
+
+Open [nbarr1.github.io/Chess-Coach](https://nbarr1.github.io/Chess-Coach/). To install it on a phone or computer, see **Install the app** in **Settings**. After the first visit, the app works without a connection, except for importing from Chess.com.
+
+## Run the app yourself
 
 You need [Node.js](https://nodejs.org/) version 22 or later.
 
@@ -28,6 +32,7 @@ Games, analysis, and results are stored only in your browser, separately for eac
 - Accuracy is an estimate from [Lichess's published formula](https://lichess.org/page/accuracy), and it differs from the figure on Chess.com.
 - Fixed rules identify each type of mistake. A mistake that matches no rule is labeled "Other."
 - Analysis runs only while the app is open.
+- Clock results need games that include clock times, and they leave out daily games.
 
 ## Development
 

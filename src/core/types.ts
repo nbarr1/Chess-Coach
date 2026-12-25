@@ -3,7 +3,10 @@ export type TimeClass = 'bullet' | 'blitz' | 'rapid' | 'daily' | 'unknown';
 export type Phase = 'opening' | 'middlegame' | 'endgame';
 export type Theme =
   | 'allowed-mate' | 'missed-mate' | 'hanging-piece' | 'missed-capture'
-  | 'allowed-fork' | 'missed-fork' | 'other';
+  | 'allowed-fork' | 'missed-fork'
+  | 'allowed-discovery' | 'missed-discovery' | 'allowed-skewer' | 'missed-skewer'
+  | 'allowed-pin' | 'missed-pin' | 'allowed-trap' | 'missed-trap'
+  | 'other';
 
 export interface Game {
   id: string;
@@ -21,6 +24,15 @@ export interface Game {
   endTime: number;
   initialFen: string;
   moves: string[];
+  /**
+   * Seconds left after each move. An empty list means the source has no clock
+   * times, and a missing one means the game was stored before they were read.
+   */
+  clocks?: (number | null)[];
+  /** Starting seconds and increment, such as 600 or 180+2. */
+  timeControl?: string;
+  /** The opening's name without its variation. */
+  opening?: string;
   reviewedAt?: number;
 }
 
